@@ -3,7 +3,7 @@
 ![HTML5](https://img.shields.io/badge/HTML5-E34F26?logo=html5&logoColor=white)
 ![CSS3](https://img.shields.io/badge/CSS3-1572B6?logo=css3&logoColor=white)
 ![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?logo=javascript&logoColor=black)
-![Status](https://img.shields.io/badge/Status-Pra--Coding-4A7C59)
+![Status](https://img.shields.io/static/v1?label=Status&message=Pra-Coding&color=4A7C59)
 
 **Landing Page Showcase & Dokumentasi Perancangan Sistem — Tugas Bulan 3 (Modul Pra-Coding)**
 
