@@ -38,6 +38,10 @@ figure{background:var(--card);border:1px solid var(--line);border-radius:12px;pa
 figure img{width:100%;height:auto;display:block;border-radius:8px;min-height:120px;background:#F1E9DD;cursor:zoom-in;transition:transform .35s}
 figure:hover img{transform:scale(1.04)}
 figcaption{font-size:.88rem;color:var(--muted);text-align:center;padding:.6rem .3rem 0}
+figure.erd{
+  max-width:400px;
+  margin:1.2rem auto; 
+}
 
 .scroll{overflow-x:auto;margin-top:1rem;border:1px solid var(--line);border-radius:12px;background:var(--card);box-shadow:var(--shadow)}
 table{width:100%;border-collapse:collapse;font-size:.92rem;min-width:620px}
