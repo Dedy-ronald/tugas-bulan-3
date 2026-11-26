@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>profit.co — Web Kasir Showcase</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="topbar" id="topbar"></div>
+<nav class="dots" id="dots" aria-label="Navigasi section"></nav>
+
+<main class="wrap">
+
+<section id="hero" data-label="Hero" class="hero">
+  <span class="badge">Studi Kasus UMKM • profit.co</span>
+  <h1>Berhenti menulis ulang. Satu input dari kasir, dapur langsung baca, owner langsung rekap.</h1>
+  <p class="lead">Digitalisasi alur pemesanan internal untuk kedai kopi <em>profit.co</em>—menggantikan tumpukan nota kertas manual menjadi sistem terintegrasi berbasis web.</p>
+  <a class="btn" href="#problem">Lihat Proses Perancangan ↓</a>
+</section>
+
+<section id="problem" data-label="Masalah" class="reveal">
+  <h2>Masalah di balik meja kasir</h2>
+  <p>Kedai kopi <em>profit.co</em> baru berdiri 1 bulan dengan 4 karyawan. Rata-rata 35 pesanan per hari berarti ±1.050 lembar kertas per bulan. Hasil wawancara dengan pemilik, Zainal Ilmi:</p>
+  <div class="grid g2">
+    <div class="card"><h3>Pencatatan Manual</h3><p>Kasir mencatat pesanan dan menghitung total memakai kertas dan pulpen.</p></div>
+    <div class="card"><h3>Tulis Ulang ke Dapur</h3><p>Kasir menyalin ulang catatan pesanan untuk diberikan ke bagian dapur.</p></div>
+    <div class="card"><h3>Pelanggan Tertukar</h3><p>Tanpa nomor antrean, kasir hanya mengandalkan ingatan wajah atau warna baju pembeli.</p></div>
+    <div class="card"><h3>Rekap Harian Lambat</h3><p>Owner menghitung manual seluruh tumpukan nota kertas di akhir hari.</p></div>
+  </div>
+</section>
+
+<section id="solusi" data-label="Solusi" class="reveal">
+  <h2>Solusi &amp; Computational Thinking</h2>
+  <p>Satu web kasir terpusat dengan 3 hak akses (Kasir, Dapur, Owner) dan siklus status <code>BARU → DIPROSES → SELESAI</code>.</p>
+  <h3>Algoritma A — Kasir membuat pesanan</h3>
+<pre><code>MULAI
+  pilih menu + jumlah  → simpan ke keranjang
+  JIKA keranjang kosong → tolak, minta isi item
+  nomor_antrean = jumlah pesanan hari ini + 1
+  total = JUMLAH(harga × jumlah) tiap item
+  simpan PESANAN (status = BARU)
+  simpan ITEM_PESANAN untuk tiap item
+  tampilkan nomor_antrean ke pelanggan
+SELESAI</code></pre>
+  <h3>Algoritma B — Dapur memproses pesanan</h3>
+<pre><code>ULANGI
+  ambil pesanan status BARU/DIPROSES, urut waktu terlama
+  tampilkan di layar dapur
+  JIKA tombol "Proses" ditekan → status = DIPROSES
+  JIKA tombol "Selesai" ditekan → status = SELESAI
+  perbarui tampilan secara real-time
+SELESAI</code></pre>
+  <h3>Algoritma C — Rekap omzet harian</h3>
+<pre><code>MULAI
+  pilih tanggal
+  ambil PESANAN dengan tanggal = pilihan DAN status = SELESAI
+  omzet = JUMLAH(total) semua pesanan tersebut
+  tampilkan omzet, jumlah pesanan, menu terlaris
+SELESAI</code></pre>
+</section>
+
+<section id="flowchart" data-label="Flowchart" class="reveal">
+  <h2>Flowchart alur sistem</h2>
+  <div class="grid g2">
+    <figure><img src="assets/flowchart-1-kasir.drawio.png" alt="Flowchart Pemesanan Kasir" loading="lazy"><figcaption>Alur Input Pesanan Kasir</figcaption></figure>
+    <figure><img src="assets/flowchart-2-dapur-rekap.drawio.png" alt="Flowchart Dapur dan Rekap" loading="lazy"><figcaption>Alur Pemrosesan Dapur &amp; Rekap Owner</figcaption></figure>
+  </div>
+</section>
+
+<section id="erd" data-label="ERD" class="reveal">
+  <h2>Entity Relationship Diagram</h2>
+  <figure><img src="assets/erd-mermaid.png" alt="ERD Sistem profit.co" loading="lazy"><figcaption>ERD sistem profit.co</figcaption></figure>
+  <p>Sistem memakai 4 entitas utama: <code>PENGGUNA</code>, <code>MENU</code>, <code>PESANAN</code>, dan <code>ITEM_PESANAN</code>. Entitas <code>ITEM_PESANAN</code> memecah relasi banyak-ke-banyak, sehingga satu pesanan bisa memuat banyak menu sekaligus.</p>
+</section>
+
+<section id="blueprint" data-label="Blueprint" class="reveal">
+  <h2>Blueprint &amp; audit konsistensi</h2>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Fitur Utama</th><th>Entitas &amp; Kolom ERD</th><th>Aturan Proses</th><th>Asumsi Teknis</th></tr></thead>
+    <tbody>
+      <tr><td><b>Input Pesanan Kasir</b></td><td><code>PENGGUNA, MENU, PESANAN, ITEM_PESANAN</code></td><td>Validasi item &gt; 0, hitung subtotal, status awal <code>BARU</code></td><td>Nomor pesanan reset tiap hari</td></tr>
+      <tr><td><b>Tampilan &amp; Update Dapur</b></td><td><code>PESANAN, ITEM_PESANAN</code></td><td>Antrean terlama di atas, transisi <code>BARU → DIPROSES → SELESAI</code></td><td>Dapur akses web langsung via HP karyawan (bukan auto-WA)</td></tr>
+      <tr><td><b>Rekap Harian Owner</b></td><td><code>PESANAN, ITEM_PESANAN</code></td><td>Filter tanggal &amp; status <code>SELESAI</code>, hitung total omzet</td><td>Pembayaran tunai/manual di kasir</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="wireframe" data-label="Wireframe" class="reveal">
+  <h2>Wireframe mobile-first</h2>
+  <p>Didesain mobile-first karena dapur sementara memakai HP pribadi karyawan sebelum upgrade ke tablet.</p>
+  <div class="grid g3">
+    <figure><img src="assets/wireframe-1-kasir.png" alt="Wireframe Kasir" loading="lazy"><figcaption>Layar Kasir: Grid Menu &amp; Sticky Checkout</figcaption></figure>
+    <figure><img src="assets/wireframe-2-dapur.png" alt="Wireframe Dapur" loading="lazy"><figcaption>Layar Dapur: Antrean Kode Warna &amp; Tombol Besar</figcaption></figure>
+    <figure><img src="assets/wireframe-3-owner.png" alt="Wireframe Owner" loading="lazy"><figcaption>Layar Owner: Kartu Statistik Omzet &amp; Menu Terlaris</figcaption></figure>
+  </div>
+</section>
+
+<section id="vpc" data-label="Persona & VPC" class="reveal">
+  <h2>Persona &amp; Value Proposition Canvas</h2>
+  <div class="card persona"><div class="avatar">ZI</div><div><h3>Zainal Ilmi</h3><p>Owner &amp; Kasir <em>profit.co</em> · 4 karyawan · ±35 pesanan/hari</p></div></div>
+  <div class="scroll">
+  <table>
+    <thead><tr><th>Kendala Zainal</th><th>Pain Reliever (Fitur)</th><th>Gain Creator (Nilai Tambah)</th></tr></thead>
+    <tbody>
+      <tr><td>Pencatatan manual</td><td>Input kasir berbasis katalog menu, total dihitung otomatis</td><td>Lebih cepat dan bebas salah hitung</td></tr>
+      <tr><td>Tulis ulang ke dapur</td><td>Pesanan langsung muncul di layar dapur</td><td>Tidak ada salin ulang, kasir fokus melayani</td></tr>
+      <tr><td>Pelanggan tertukar</td><td>Nomor antrean harian otomatis</td><td>Pesanan sampai ke orang yang tepat</td></tr>
+      <tr><td>Rekap harian lambat</td><td>Dashboard omzet dari pesanan <code>SELESAI</code></td><td>Rekap siap sekejap, keputusan lebih cepat</td></tr>
+    </tbody>
+  </table>
+  </div>
+</section>
+
+<section id="roadmap" data-label="Roadmap" class="reveal">
+  <h2>Prioritas fitur &amp; slice map</h2>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Prioritas MoSCoW</h3>
+      <p class="tag must">Must Have</p><p>Katalog produk, input kasir + nomor pesanan, halaman dapur + ubah status, dashboard rekap owner.</p>
+      <p class="tag should">Should Have</p><p>Filter tanggal/menu terlaris, kelola menu (CRUD), fitur diskon/promo.</p>
+      <p class="tag could">Could Have</p><p>Notifikasi WA ke owner, cetak/kirim struk WA.</p>
+      <p class="tag wont">Won't Have (MVP)</p><p>Integrasi QRIS, self-order QR meja, multi-cabang.</p>
+    </div>
+    <div class="card">
+      <h3>Peta Tahapan (Slice Map)</h3>
+      <ol class="slices">
+        <li><b>Slice 1</b>Input &amp; Rekam Pesanan Kasir (status <code>BARU</code>)</li>
+        <li><b>Slice 2</b>Pantauan &amp; Update Status Dapur (<code>BARU → DIPROSES → SELESAI</code>)</li>
+        <li><b>Slice 3</b>Dashboard Rekap Omzet Harian Owner</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<section id="cta" data-label="Penutup" class="reveal cta">
+  <h2>Siap membawa operasional profit.co bebas dari tumpukan nota kertas.</h2>
+  <a class="btn alt" href="https://github.com/Dedy-ronald" target="_blank" rel="noopener">Lihat repositori GitHub</a>
+</section>
+</main>
+
+<footer><p>Dibuat oleh Dedy Ronald · Studi kasus Web Kasir profit.co</p></footer>
+
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" hidden><img alt=""><button aria-label="Tutup">×</button></div>
+<script src="script.js"></script>
+</body>
+</html>
